@@ -87,7 +87,7 @@ public class PatientDB {
 
             String pattern = "%" + text.toLowerCase() + "%";
             ps.setString(1, pattern);
-            ps.setString(2, pattern.replace("%", "")); // dacă vrei strictă pe CNP
+            ps.setString(2, pattern.replace("%", ""));
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
