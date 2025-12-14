@@ -6,8 +6,22 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+
+/**
+ * Clasă de acces la baza de date pentru operațiile asupra pacienților.
+ * <p>
+ * Această clasă conține metode pentru gestionarea pacienților
+ * (operații CRUD și căutare), folosind interogări SQL.
+ * </p>
+ */
 public class PatientDB {
 
+    /**
+     * Returnează lista tuturor pacienților existenți în baza de date.
+     *
+     * @return lista de pacienți
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public List<Patient> getAllPatients() throws SQLException {
         List<Patient> patients = new ArrayList<>();
 
@@ -32,6 +46,12 @@ public class PatientDB {
         return patients;
     }
 
+    /**
+     * Adaugă un pacient nou în baza de date.
+     *
+     * @param p obiectul {@link Patient} care conține datele pacientului
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public void addPatient(Patient p) throws SQLException {
         String sql = "INSERT INTO PATIENTS (NAME, CNP, PHONE, CURRENT_DIAGNOSIS) VALUES (?, ?, ?, ?)";
 
@@ -47,6 +67,13 @@ public class PatientDB {
         }
     }
 
+
+    /**
+     * Actualizează datele unui pacient existent.
+     *
+     * @param p obiectul {@link Patient} care conține datele actualizate
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public void updatePatient(Patient p) throws SQLException {
         String sql = "UPDATE PATIENTS SET NAME = ?, CNP = ?, PHONE = ?, CURRENT_DIAGNOSIS = ? WHERE ID = ?";
 
@@ -63,6 +90,12 @@ public class PatientDB {
         }
     }
 
+    /**
+     * Șterge un pacient din baza de date după identificator.
+     *
+     * @param id identificatorul pacientului
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public void deletePatient(int id) throws SQLException {
         String sql = "DELETE FROM PATIENTS WHERE ID = ?";
 
@@ -74,6 +107,17 @@ public class PatientDB {
         }
     }
 
+
+    /**
+     * Caută pacienți după nume sau CNP.
+     * <p>
+     * Căutarea după nume nu ține cont de litere mari sau mici.
+     * </p>
+     *
+     * @param text textul utilizat pentru căutare
+     * @return lista pacienților care corespund criteriului de căutare
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public List<Patient> searchPatientsByNameOrCnp(String text) throws SQLException {
         List<Patient> patients = new ArrayList<>();
 

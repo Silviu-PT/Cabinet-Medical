@@ -6,8 +6,21 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Clasă de acces la baza de date pentru operațiile asupra vizitelor medicale.
+ * <p>
+ * Această clasă este responsabilă exclusiv de interacțiunea cu baza de date,
+ * conținând instrucțiuni SQL pentru inserarea și interogarea vizitelor.
+ * </p>
+ */
 public class VisitDB {
 
+    /**
+     * Adaugă o vizită medicală în baza de date.
+     *
+     * @param v obiectul {@link Visit} care conține datele vizitei
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public void addVisit(Visit v) throws SQLException {
         String sql = "INSERT INTO VISITS (PATIENT_ID, VISIT_DATETIME, DIAGNOSIS, NOTES) VALUES (?, ?, ?, ?)";
 
@@ -23,6 +36,16 @@ public class VisitDB {
         }
     }
 
+    /**
+     * Returnează lista vizitelor medicale asociate unui pacient.
+     * <p>
+     * Vizitele sunt ordonate descrescător după data și ora vizitei.
+     * </p>
+     *
+     * @param patientId identificatorul pacientului
+     * @return lista vizitelor pacientului
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public List<Visit> getVisitsForPatient(int patientId) throws SQLException {
         List<Visit> visits = new ArrayList<>();
 

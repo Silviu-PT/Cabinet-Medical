@@ -7,8 +7,21 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Clasă de acces la baza de date pentru operațiile asupra programărilor medicale.
+ * <p>
+ * Această clasă gestionează inserarea și interogarea programărilor
+ * folosind instrucțiuni SQL și conexiunea la baza de date.
+ * </p>
+ */
 public class AppointmentDB {
 
+    /**
+     * Adaugă o programare medicală în baza de date.
+     *
+     * @param a obiectul {@link Appointment} care conține datele programării
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public void addAppointment(Appointment a) throws SQLException {
         String sql = "INSERT INTO APPOINTMENTS (PATIENT_ID, APPOINTMENT_DATETIME, REASON, STATUS) " +
                 "VALUES (?, ?, ?, ?)";
@@ -25,6 +38,16 @@ public class AppointmentDB {
         }
     }
 
+    /**
+     * Returnează lista programărilor viitoare.
+     * <p>
+     * Sunt selectate doar programările a căror dată este mai mare sau egală
+     * cu momentul curent.
+     * </p>
+     *
+     * @return lista programărilor viitoare
+     * @throws SQLException dacă apare o eroare la executarea interogării SQL
+     */
     public List<Appointment> getUpcomingAppointments() throws SQLException {
         List<Appointment> list = new ArrayList<>();
 
