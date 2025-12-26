@@ -147,6 +147,32 @@ public class SchedulePanel extends JPanel {
 
         btnAddAppointment.addActionListener(e -> onAddAppointment());
         btnAddVisit.addActionListener(e -> onAddVisit());
+
+        tblVisits.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    int row = tblVisits.getSelectedRow();
+                    if (row != -1) {
+                        String note = (String) visitsModel.getValueAt(row, 3);
+
+                        JTextArea textArea = new JTextArea(note, 10, 40);
+                        textArea.setLineWrap(true);
+                        textArea.setWrapStyleWord(true);
+                        textArea.setEditable(false);
+
+                        JScrollPane scrollPane = new JScrollPane(textArea);
+
+                        JOptionPane.showMessageDialog(
+                                SchedulePanel.this,
+                                scrollPane,
+                                "Note complete",
+                                JOptionPane.INFORMATION_MESSAGE
+                        );
+                    }
+                }
+            }
+        });
     }
 
     private void loadPatientsIntoCombo() {
