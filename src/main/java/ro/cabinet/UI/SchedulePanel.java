@@ -138,11 +138,16 @@ public class SchedulePanel extends JPanel {
         add(southPanel, BorderLayout.SOUTH);
 
         // ====== LISTENERS ======
-        btnReloadPatients.addActionListener(e -> loadPatientsIntoCombo());
         btnLoadVisits.addActionListener(e -> {
-            // ne asigurăm că lista e proaspătă
-            loadPatientsIntoCombo();
-            loadVisitsForSelectedPatient();
+            Patient selectedBefore = getSelectedPatient(); // reținem pacientul ales
+
+            loadPatientsIntoCombo(); // reîncarcăm lista
+
+            if (selectedBefore != null) {
+                selectPatientById(selectedBefore.getId()); // restaurăm selecția
+            }
+
+            loadVisitsForSelectedPatient(); // încărcăm vizitele pentru pacientul corect
         });
 
         btnAddAppointment.addActionListener(e -> onAddAppointment());
@@ -193,6 +198,15 @@ public class SchedulePanel extends JPanel {
             return (Patient) selected;
         }
         return null;
+    }
+    private void selectPatientById(int id) {
+        for (int i = 0; i < cmbPatient.getItemCount(); i++) {
+            Patient p = cmbPatient.getItemAt(i);
+            if (p.getId() == id) {
+                cmbPatient.setSelectedIndex(i);
+                return;
+            }
+        }
     }
 
     private void loadUpcomingAppointments() {
