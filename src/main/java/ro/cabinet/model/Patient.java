@@ -170,12 +170,6 @@ public class Patient {
      */
     @Override
     public String toString() {
-        return "Patient{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", cnp='" + cnp + '\'' +
-                ", phone='" + phone + '\'' +
-                ", currentDiagnosis='" + currentDiagnosis + '\'' +
-                '}';
+        return  id + " - " + name;
     }
 }
