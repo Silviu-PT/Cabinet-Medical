@@ -19,10 +19,5 @@ public class MainScreen extends JFrame {
         add(tabbedPane, BorderLayout.CENTER);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            MainScreen screen = new MainScreen();
-            screen.setVisible(true);
-        });
-    }
+
 }
