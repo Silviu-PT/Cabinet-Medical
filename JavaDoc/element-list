@@ -3,3 +3,5 @@ ro.cabinet.config
 ro.cabinet.db
 ro.cabinet.model
 ro.cabinet.service
+ro.cabinet.UI
+ro.cabinet.util

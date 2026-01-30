@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ro.cabinet"},{"l":"ro.cabinet.config"},{"l":"ro.cabinet.db"},{"l":"ro.cabinet.model"},{"l":"ro.cabinet.service"}];updateSearchResults();
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ro.cabinet"},{"l":"ro.cabinet.config"},{"l":"ro.cabinet.db"},{"l":"ro.cabinet.model"},{"l":"ro.cabinet.service"},{"l":"ro.cabinet.UI"},{"l":"ro.cabinet.util"}];updateSearchResults();

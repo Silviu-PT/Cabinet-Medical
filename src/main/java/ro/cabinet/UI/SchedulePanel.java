@@ -15,34 +15,73 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/**
+ * Clasa SchedulePanel reprezinta panoul pentru gestionarea programarilor si a vizitelor.
+ *
+ * Panoul permite:
+ * - selectarea unui pacient dintr-un combo box
+ * - afisarea programarilor viitoare intr-un tabel
+ * - afisarea istoricului de vizite pentru pacientul selectat
+ * - adaugarea unei programari noi
+ * - adaugarea unei vizite noi
+ */
 public class SchedulePanel extends JPanel {
 
+    /**
+     * Serviciu folosit pentru operatii legate de programari si vizite.
+     */
     private final ScheduleService scheduleService = new ScheduleService();
+
+    /**
+     * Serviciu folosit pentru incarcarea pacientilor.
+     */
     private final PatientService patientService = new PatientService();
 
-    // Combo pentru selectarea pacientului
+    /**
+     * Combo box pentru selectarea pacientului.
+     */
     private JComboBox<Patient> cmbPatient;
 
-    // Tabele
+    /**
+     * Tabel pentru programari (appointments) si modelul asociat.
+     */
     private JTable tblAppointments;
     private DefaultTableModel appointmentModel;
 
+    /**
+     * Tabel pentru vizite (istoric) si modelul asociat.
+     */
     private JTable tblVisits;
     private DefaultTableModel visitsModel;
 
-    // Form programare
-    private JTextField txtApptDateTime; // 2025-01-15 10:30
+    /**
+     * Campuri pentru formularul de adaugare programare.
+     */
+    private JTextField txtApptDateTime;
     private JTextField txtApptReason;
     private JComboBox<String> cmbApptStatus;
 
-    // Form vizită
-    private JTextField txtVisitDateTime; // 2025-01-15 10:30
+    /**
+     * Campuri pentru formularul de adaugare vizita.
+     */
+    private JTextField txtVisitDateTime;
     private JTextField txtVisitDiagnosis;
     private JTextField txtVisitNotes;
 
+    /**
+     * Formatter pentru conversia textului in LocalDateTime.
+     * Format acceptat: yyyy-MM-dd HH:mm
+     */
     private final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
+    /**
+     * Constructorul clasei SchedulePanel.
+     *
+     * Initializeaza layout-ul, componentele grafice si incarca datele initiale:
+     * - pacientii in combo box
+     * - programarile viitoare in tabel
+     */
     public SchedulePanel() {
         setLayout(new BorderLayout());
         initComponents();
@@ -50,13 +89,20 @@ public class SchedulePanel extends JPanel {
         loadUpcomingAppointments();
     }
 
+    /**
+     * Creeaza si initializeaza componentele grafice ale panoului.
+     *
+     * Structureaza interfata astfel:
+     * - NORD: selectare pacient si butoane
+     * - CENTRU: doua tabele (programari sus, vizite jos)
+     * - SUD: formulare pentru adaugare programare si adaugare vizita
+     */
     private void initComponents() {
-        // ====== NORD: Selectare pacient + butoane ======
         JPanel northPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         cmbPatient = new JComboBox<>();
-        JButton btnReloadPatients = new JButton("Reîncarcă pacienți");
-        JButton btnLoadVisits = new JButton("Încarcă vizitele pacientului");
+        JButton btnReloadPatients = new JButton("Reincarca pacienti");
+        JButton btnLoadVisits = new JButton("Incarca vizitele pacientului");
 
         northPanel.add(new JLabel("Pacient:"));
         northPanel.add(cmbPatient);
@@ -65,7 +111,6 @@ public class SchedulePanel extends JPanel {
 
         add(northPanel, BorderLayout.NORTH);
 
-        // ====== CENTRU: 2 tabele (programări sus, vizite jos) ======
         appointmentModel = new DefaultTableModel(
                 new Object[]{"ID", "Patient ID", "Data/Ora", "Motiv", "Status"}, 0) {
             @Override
@@ -89,23 +134,21 @@ public class SchedulePanel extends JPanel {
                 new JScrollPane(tblAppointments),
                 new JScrollPane(tblVisits)
         );
-        splitPane.setResizeWeight(0.5); // jumate-jumate
+        splitPane.setResizeWeight(0.5);
 
         add(splitPane, BorderLayout.CENTER);
 
-        // ====== SUD: două formulare – programări și vizite ======
         JPanel southPanel = new JPanel(new GridLayout(2, 1));
 
-        // --- Formular Programare ---
         JPanel apptPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         txtApptDateTime = new JTextField(14);
         txtApptReason = new JTextField(15);
         cmbApptStatus = new JComboBox<>(new String[]{"PROGRAMAT", "ANULAT"});
 
-        JButton btnAddAppointment = new JButton("Adaugă programare");
+        JButton btnAddAppointment = new JButton("Adauga programare");
 
-        apptPanel.setBorder(BorderFactory.createTitledBorder("Programare nouă"));
+        apptPanel.setBorder(BorderFactory.createTitledBorder("Programare noua"));
         apptPanel.add(new JLabel("Data/Ora (yyyy-MM-dd HH:mm):"));
         apptPanel.add(txtApptDateTime);
         apptPanel.add(new JLabel("Motiv:"));
@@ -114,16 +157,15 @@ public class SchedulePanel extends JPanel {
         apptPanel.add(cmbApptStatus);
         apptPanel.add(btnAddAppointment);
 
-        // --- Formular Vizită ---
         JPanel visitPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         txtVisitDateTime = new JTextField(14);
         txtVisitDiagnosis = new JTextField(15);
         txtVisitNotes = new JTextField(20);
 
-        JButton btnAddVisit = new JButton("Adaugă vizită");
+        JButton btnAddVisit = new JButton("Adauga vizita");
 
-        visitPanel.setBorder(BorderFactory.createTitledBorder("Vizită nouă (istoric)"));
+        visitPanel.setBorder(BorderFactory.createTitledBorder("Vizita noua (istoric)"));
         visitPanel.add(new JLabel("Data/Ora (yyyy-MM-dd HH:mm):"));
         visitPanel.add(txtVisitDateTime);
         visitPanel.add(new JLabel("Diagnostic:"));
@@ -137,17 +179,13 @@ public class SchedulePanel extends JPanel {
 
         add(southPanel, BorderLayout.SOUTH);
 
-        // ====== LISTENERS ======
         btnLoadVisits.addActionListener(e -> {
-            Patient selectedBefore = getSelectedPatient(); // reținem pacientul ales
-
-            loadPatientsIntoCombo(); // reîncarcăm lista
-
+            Patient selectedBefore = getSelectedPatient();
+            loadPatientsIntoCombo();
             if (selectedBefore != null) {
-                selectPatientById(selectedBefore.getId()); // restaurăm selecția
+                selectPatientById(selectedBefore.getId());
             }
-
-            loadVisitsForSelectedPatient(); // încărcăm vizitele pentru pacientul corect
+            loadVisitsForSelectedPatient();
         });
 
         btnAddAppointment.addActionListener(e -> onAddAppointment());
@@ -180,6 +218,9 @@ public class SchedulePanel extends JPanel {
         });
     }
 
+    /**
+     * Incarca pacientii din baza de date si ii adauga in combo box.
+     */
     private void loadPatientsIntoCombo() {
         cmbPatient.removeAllItems();
         try {
@@ -188,10 +229,15 @@ public class SchedulePanel extends JPanel {
                 cmbPatient.addItem(p);
             }
         } catch (SQLException e) {
-            showError("Eroare la încărcarea pacienților pentru combo: " + e.getMessage());
+            showError("Eroare la incarcarea pacientilor pentru combo: " + e.getMessage());
         }
     }
 
+    /**
+     * Returneaza pacientul selectat din combo box.
+     *
+     * @return pacientul selectat sau null daca nu exista selectie
+     */
     private Patient getSelectedPatient() {
         Object selected = cmbPatient.getSelectedItem();
         if (selected instanceof Patient) {
@@ -199,6 +245,12 @@ public class SchedulePanel extends JPanel {
         }
         return null;
     }
+
+    /**
+     * Selecteaza un pacient in combo box dupa ID.
+     *
+     * @param id id-ul pacientului care trebuie selectat
+     */
     private void selectPatientById(int id) {
         for (int i = 0; i < cmbPatient.getItemCount(); i++) {
             Patient p = cmbPatient.getItemAt(i);
@@ -209,6 +261,9 @@ public class SchedulePanel extends JPanel {
         }
     }
 
+    /**
+     * Incarca programarile viitoare si le afiseaza in tabel.
+     */
     private void loadUpcomingAppointments() {
         try {
             List<Appointment> list = scheduleService.getUpcomingAppointments();
@@ -223,14 +278,17 @@ public class SchedulePanel extends JPanel {
                 });
             }
         } catch (SQLException e) {
-            showError("Eroare la încărcarea programărilor: " + e.getMessage());
+            showError("Eroare la incarcarea programarilor: " + e.getMessage());
         }
     }
 
+    /**
+     * Incarca vizitele pentru pacientul selectat si le afiseaza in tabel.
+     */
     private void loadVisitsForSelectedPatient() {
         Patient p = getSelectedPatient();
         if (p == null) {
-            showError("Selectează un pacient din listă.");
+            showError("Selecteaza un pacient din lista.");
             return;
         }
 
@@ -246,14 +304,19 @@ public class SchedulePanel extends JPanel {
                 });
             }
         } catch (SQLException e) {
-            showError("Eroare la încărcarea vizitelor: " + e.getMessage());
+            showError("Eroare la incarcarea vizitelor: " + e.getMessage());
         }
     }
 
+    /**
+     * Adauga o programare noua pentru pacientul selectat.
+     *
+     * Verifica formatul datei/orei si apeleaza serviciul pentru salvare.
+     */
     private void onAddAppointment() {
         Patient p = getSelectedPatient();
         if (p == null) {
-            showError("Selectează un pacient pentru programare.");
+            showError("Selecteaza un pacient pentru programare.");
             return;
         }
 
@@ -262,7 +325,7 @@ public class SchedulePanel extends JPanel {
         String status = (String) cmbApptStatus.getSelectedItem();
 
         if (dtText.isEmpty()) {
-            showError("Completează Data/Ora programării.");
+            showError("Completeaza Data/Ora programarii.");
             return;
         }
 
@@ -275,7 +338,7 @@ public class SchedulePanel extends JPanel {
         }
 
         if (reason.isEmpty()) {
-            reason = "(fără motiv specificat)";
+            reason = "(fara motiv specificat)";
         }
 
         if (status == null || status.isBlank()) {
@@ -288,16 +351,21 @@ public class SchedulePanel extends JPanel {
             scheduleService.addAppointment(a);
             clearAppointmentForm();
             loadUpcomingAppointments();
-            showInfo("Programare adăugată cu succes.");
+            showInfo("Programare adaugata cu succes.");
         } catch (SQLException e) {
-            showError("Eroare la adăugarea programării: " + e.getMessage());
+            showError("Eroare la adaugarea programarii: " + e.getMessage());
         }
     }
 
+    /**
+     * Adauga o vizita noua pentru pacientul selectat.
+     *
+     * Verifica formatul datei/orei si apeleaza serviciul pentru salvare.
+     */
     private void onAddVisit() {
         Patient p = getSelectedPatient();
         if (p == null) {
-            showError("Selectează un pacient pentru vizită.");
+            showError("Selecteaza un pacient pentru vizita.");
             return;
         }
 
@@ -306,7 +374,7 @@ public class SchedulePanel extends JPanel {
         String notes = txtVisitNotes.getText().trim();
 
         if (dtText.isEmpty()) {
-            showError("Completează Data/Ora vizitei.");
+            showError("Completeaza Data/Ora vizitei.");
             return;
         }
 
@@ -328,28 +396,44 @@ public class SchedulePanel extends JPanel {
             scheduleService.addVisit(v);
             clearVisitForm();
             loadVisitsForSelectedPatient();
-            showInfo("Vizită adăugată cu succes.");
+            showInfo("Vizita adaugata cu succes.");
         } catch (SQLException e) {
-            showError("Eroare la adăugarea vizitei: " + e.getMessage());
+            showError("Eroare la adaugarea vizitei: " + e.getMessage());
         }
     }
 
+    /**
+     * Reseteaza formularul pentru programare.
+     */
     private void clearAppointmentForm() {
         txtApptDateTime.setText("");
         txtApptReason.setText("");
         cmbApptStatus.setSelectedIndex(0);
     }
 
+    /**
+     * Reseteaza formularul pentru vizita.
+     */
     private void clearVisitForm() {
         txtVisitDateTime.setText("");
         txtVisitDiagnosis.setText("");
         txtVisitNotes.setText("");
     }
 
+    /**
+     * Afiseaza un mesaj de eroare.
+     *
+     * @param msg mesajul afisat
+     */
     private void showError(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Eroare", JOptionPane.ERROR_MESSAGE);
     }
 
+    /**
+     * Afiseaza un mesaj informativ.
+     *
+     * @param msg mesajul afisat
+     */
     private void showInfo(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
     }

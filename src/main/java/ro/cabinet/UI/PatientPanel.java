@@ -9,42 +9,69 @@ import java.awt.*;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * Clasa PatientPanel reprezinta panoul de gestionare a pacientilor.
+ *
+ * Aceasta clasa afiseaza lista pacientilor intr-un tabel
+ * si ofera functionalitati pentru adaugare, modificare,
+ * stergere si cautare pacienti.
+ */
 public class PatientPanel extends JPanel {
 
+    /**
+     * Serviciu utilizat pentru operatiile CRUD asupra pacientilor.
+     */
     private final PatientService patientService = new PatientService();
 
+    /**
+     * Tabelul in care sunt afisati pacientii.
+     */
     private JTable table;
+
+    /**
+     * Modelul de date asociat tabelului pacientilor.
+     */
     private DefaultTableModel tableModel;
 
+    /**
+     * Campuri de introducere pentru datele pacientului.
+     */
     private JTextField txtName;
     private JTextField txtCnp;
     private JTextField txtPhone;
     private JTextField txtDiagnosis;
     private JTextField txtSearch;
 
+    /**
+     * Constructorul clasei PatientPanel.
+     *
+     * Initializeaza panoul, componentele grafice
+     * si incarca lista pacientilor.
+     */
     public PatientPanel() {
         setLayout(new BorderLayout());
         initComponents();
         loadPatients();
     }
 
+    /**
+     * Creeaza si initializeaza componentele grafice ale panoului.
+     */
     private void initComponents() {
-        // ===== TABEL PACIENȚI =====
+        // TABEL PACIENTI
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Nume", "CNP", "Telefon", "Diagnostic"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // nu permitem editarea directă
+                return false;
             }
         };
         table = new JTable(tableModel);
-
         add(new JScrollPane(table), BorderLayout.CENTER);
 
-        // ===== FORMULAR JOS =====
+        // FORMULAR
         JPanel formPanel = new JPanel(new GridLayout(2, 1));
 
-        // linia 1: câmpuri
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
         txtName = new JTextField(15);
         txtCnp = new JTextField(10);
@@ -60,21 +87,20 @@ public class PatientPanel extends JPanel {
         row1.add(new JLabel("Diagnostic:"));
         row1.add(txtDiagnosis);
 
-        // linia 2: butoane + căutare
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton btnAdd = new JButton("Adaugă pacient");
-        JButton btnEdit = new JButton("Modifică pacient");   // <--- nou
-        JButton btnDelete = new JButton("Șterge pacient");
-        JButton btnRefresh = new JButton("Reîncarcă");
+        JButton btnAdd = new JButton("Adauga pacient");
+        JButton btnEdit = new JButton("Modifica pacient");
+        JButton btnDelete = new JButton("Sterge pacient");
+        JButton btnRefresh = new JButton("Reincarca");
 
         txtSearch = new JTextField(15);
-        JButton btnSearch = new JButton("Caută");
+        JButton btnSearch = new JButton("Cauta");
 
         row2.add(btnAdd);
-        row2.add(btnEdit);       // <--- adăugat în UI
+        row2.add(btnEdit);
         row2.add(btnDelete);
         row2.add(btnRefresh);
-        row2.add(new JLabel("Caută (nume/CNP):"));
+        row2.add(new JLabel("Cauta (nume/CNP):"));
         row2.add(txtSearch);
         row2.add(btnSearch);
 
@@ -83,23 +109,30 @@ public class PatientPanel extends JPanel {
 
         add(formPanel, BorderLayout.SOUTH);
 
-        // ===== LISTENERS =====
         btnAdd.addActionListener(e -> onAddPatient());
-        btnEdit.addActionListener(e -> onEditPatient());       // <--- handler nou
+        btnEdit.addActionListener(e -> onEditPatient());
         btnDelete.addActionListener(e -> onDeletePatient());
         btnRefresh.addActionListener(e -> loadPatients());
         btnSearch.addActionListener(e -> onSearch());
     }
 
+    /**
+     * Incarca lista pacientilor din baza de date.
+     */
     private void loadPatients() {
         try {
             List<Patient> patients = patientService.getAllPatients();
             refreshTable(patients);
         } catch (SQLException e) {
-            showError("Eroare la încărcarea pacienților: " + e.getMessage());
+            showError("Eroare la incarcarea pacientilor: " + e.getMessage());
         }
     }
 
+    /**
+     * Actualizeaza continutul tabelului cu o lista de pacienti.
+     *
+     * @param patients lista de pacienti care va fi afisata
+     */
     private void refreshTable(List<Patient> patients) {
         tableModel.setRowCount(0);
         for (Patient p : patients) {
@@ -113,6 +146,9 @@ public class PatientPanel extends JPanel {
         }
     }
 
+    /**
+     * Gestioneaza adaugarea unui pacient nou.
+     */
     private void onAddPatient() {
         String name = txtName.getText();
         String cnp = txtCnp.getText();
@@ -124,7 +160,7 @@ public class PatientPanel extends JPanel {
             patientService.addPatient(p);
             clearForm();
             loadPatients();
-            showInfo("Pacient adăugat cu succes.");
+            showInfo("Pacient adaugat cu succes.");
         } catch (IllegalArgumentException ex) {
             showError("Date invalide: " + ex.getMessage());
         } catch (SQLException ex) {
@@ -132,21 +168,22 @@ public class PatientPanel extends JPanel {
         }
     }
 
+    /**
+     * Gestioneaza modificarea unui pacient selectat.
+     */
     private void onEditPatient() {
         int row = table.getSelectedRow();
         if (row == -1) {
-            showError("Selectează mai întâi un pacient din tabel pe care vrei să-l modifici.");
+            showError("Selecteaza un pacient din tabel.");
             return;
         }
 
-        // citim datele existente din tabel
         int id = (int) tableModel.getValueAt(row, 0);
         String currentName = (String) tableModel.getValueAt(row, 1);
         String currentCnp = (String) tableModel.getValueAt(row, 2);
         String currentPhone = (String) tableModel.getValueAt(row, 3);
         String currentDiag = (String) tableModel.getValueAt(row, 4);
 
-        // creăm câmpuri de editare precompletate
         JTextField fieldName = new JTextField(currentName, 15);
         JTextField fieldCnp = new JTextField(currentCnp, 13);
         JTextField fieldPhone = new JTextField(currentPhone, 15);
@@ -155,7 +192,7 @@ public class PatientPanel extends JPanel {
         JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
         panel.add(new JLabel("Nume:"));
         panel.add(fieldName);
-        panel.add(new JLabel("CNP (13 cifre):"));
+        panel.add(new JLabel("CNP:"));
         panel.add(fieldCnp);
         panel.add(new JLabel("Telefon:"));
         panel.add(fieldPhone);
@@ -165,32 +202,23 @@ public class PatientPanel extends JPanel {
         int result = JOptionPane.showConfirmDialog(
                 this,
                 panel,
-                "Modifică pacient (ID " + id + ")",
+                "Modifica pacient (ID " + id + ")",
                 JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE
         );
 
         if (result == JOptionPane.OK_OPTION) {
-            String newName = fieldName.getText().trim();
-            String newCnp = fieldCnp.getText().trim();
-            String newPhone = fieldPhone.getText().trim();
-            String newDiag = fieldDiag.getText().trim();
-
             try {
-                // aceleași validări ca la add
-                if (newName.isEmpty()) {
-                    throw new IllegalArgumentException("Numele nu poate fi gol.");
-                }
-                if (newCnp.length() != 13) {
-                    throw new IllegalArgumentException("CNP invalid (trebuie 13 caractere).");
-                }
-
-                Patient updated = new Patient(id, newName, newCnp, newPhone, newDiag);
+                Patient updated = new Patient(
+                        id,
+                        fieldName.getText().trim(),
+                        fieldCnp.getText().trim(),
+                        fieldPhone.getText().trim(),
+                        fieldDiag.getText().trim()
+                );
                 patientService.updatePatient(updated);
-
-                loadPatients();  // reîncărcăm tabelul
+                loadPatients();
                 showInfo("Pacient modificat cu succes.");
-
             } catch (IllegalArgumentException ex) {
                 showError("Date invalide: " + ex.getMessage());
             } catch (SQLException ex) {
@@ -199,40 +227,51 @@ public class PatientPanel extends JPanel {
         }
     }
 
+    /**
+     * Gestioneaza stergerea unui pacient selectat.
+     */
     private void onDeletePatient() {
         int row = table.getSelectedRow();
         if (row == -1) {
-            showError("Selectează un pacient din tabel.");
+            showError("Selecteaza un pacient din tabel.");
             return;
         }
 
         int id = (int) tableModel.getValueAt(row, 0);
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Sigur dorești să ștergi pacientul cu ID " + id + "?",
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Sigur doresti sa stergi pacientul cu ID " + id + "?",
                 "Confirmare",
-                JOptionPane.YES_NO_OPTION);
+                JOptionPane.YES_NO_OPTION
+        );
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
                 patientService.deletePatient(id);
                 loadPatients();
-                showInfo("Pacient șters.");
+                showInfo("Pacient sters.");
             } catch (SQLException e) {
-                showError("Eroare la ștergere: " + e.getMessage());
+                showError("Eroare la stergere: " + e.getMessage());
             }
         }
     }
 
+    /**
+     * Gestioneaza cautarea pacientilor dupa nume sau CNP.
+     */
     private void onSearch() {
         String text = txtSearch.getText();
         try {
             List<Patient> patients = patientService.searchPatients(text);
             refreshTable(patients);
         } catch (SQLException e) {
-            showError("Eroare la căutare: " + e.getMessage());
+            showError("Eroare la cautare: " + e.getMessage());
         }
     }
 
+    /**
+     * Goleste campurile formularului.
+     */
     private void clearForm() {
         txtName.setText("");
         txtCnp.setText("");
@@ -240,10 +279,20 @@ public class PatientPanel extends JPanel {
         txtDiagnosis.setText("");
     }
 
+    /**
+     * Afiseaza un mesaj de eroare.
+     *
+     * @param msg mesajul afisat
+     */
     private void showError(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Eroare", JOptionPane.ERROR_MESSAGE);
     }
 
+    /**
+     * Afiseaza un mesaj informativ.
+     *
+     * @param msg mesajul afisat
+     */
     private void showInfo(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
     }
